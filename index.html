@@ -343,11 +343,57 @@ button.ic svg { flex: 0 0 auto; pointer-events: none; }
 #color::-webkit-color-swatch { border: 1px solid rgba(0, 0, 0, 0.4); border-radius: 3px; }
 
 /* --- Size --- */
+/* Slider: the green fill and the thumb are one piece, and light up together on hover / focus / drag.
+   --p (0..1) is set from script so the fill ends exactly at the thumb's centre. */
 #sizeSlider {
+    --p: 0.5;
+    --fill: var(--accent-color);
+    --thumb: 16px;
     width: 120px;
-    accent-color: var(--accent-color);
+    height: 22px;
+    margin: 0;
+    background: transparent;
     cursor: pointer;
+    -webkit-appearance: none;
+    appearance: none;
 }
+#sizeSlider:hover,
+#sizeSlider:focus-visible,
+#sizeSlider:active { --fill: color-mix(in srgb, var(--accent-color) 72%, white); }
+#sizeSlider:focus { outline: none; }
+#sizeSlider::-webkit-slider-runnable-track {
+    height: 6px;
+    border-radius: 3px;
+    background: linear-gradient(to right, var(--fill) calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--p)), var(--entry-bg) 0);
+    box-shadow: inset 0 0 0 1px var(--border-color);
+    transition: box-shadow 0.15s;
+}
+#sizeSlider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: var(--thumb);
+    height: var(--thumb);
+    margin-top: calc((6px - var(--thumb)) / 2);
+    border: none;
+    border-radius: 50%;
+    background: var(--fill);
+    transition: box-shadow 0.15s;
+}
+#sizeSlider::-moz-range-track { height: 6px; border-radius: 3px; background: var(--entry-bg); box-shadow: inset 0 0 0 1px var(--border-color); }
+#sizeSlider::-moz-range-progress { height: 6px; border-radius: 3px; background: var(--fill); }
+#sizeSlider::-moz-range-thumb { width: var(--thumb); height: var(--thumb); border: none; border-radius: 50%; background: var(--fill); transition: box-shadow 0.15s; }
+/* The shared glow: the fill and the thumb get the same halo, so they read as one object */
+#sizeSlider:hover::-webkit-slider-runnable-track,
+#sizeSlider:focus-visible::-webkit-slider-runnable-track,
+#sizeSlider:active::-webkit-slider-runnable-track { box-shadow: inset 0 0 0 1px var(--border-color), 0 0 6px color-mix(in srgb, var(--accent-color) 55%, transparent); }
+#sizeSlider:hover::-webkit-slider-thumb,
+#sizeSlider:focus-visible::-webkit-slider-thumb,
+#sizeSlider:active::-webkit-slider-thumb { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent-color) 30%, transparent); }
+#sizeSlider:hover::-moz-range-progress,
+#sizeSlider:focus-visible::-moz-range-progress,
+#sizeSlider:active::-moz-range-progress { box-shadow: 0 0 6px color-mix(in srgb, var(--accent-color) 55%, transparent); }
+#sizeSlider:hover::-moz-range-thumb,
+#sizeSlider:focus-visible::-moz-range-thumb,
+#sizeSlider:active::-moz-range-thumb { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent-color) 30%, transparent); }
 #size {
     width: 42px;
     height: 28px;
@@ -455,6 +501,55 @@ main {
     pointer-events: none;
 }
 #stage.zoomed #cvWrap { max-width: none; }
+
+/* Edge handles: drag a side or corner of the picture to change the canvas size directly */
+.edge-h {
+    position: absolute;
+    z-index: 2;
+    width: 10px;
+    height: 10px;
+    background: #ffffff;
+    border: 1.5px solid #000000;
+    border-radius: 2px;
+    opacity: 0.55;
+    touch-action: none;
+    transition: opacity 0.15s, background-color 0.15s, transform 0.15s;
+}
+.edge-h::before { content: ''; position: absolute; inset: -7px; }   /* bigger target than it looks */
+#cvWrap:hover .edge-h { opacity: 0.9; }
+.edge-h:hover, .edge-h.active { opacity: 1; background: var(--accent-color); transform: scale(1.25); }
+.edge-h[data-h="n"], .edge-h[data-h="s"] { left: calc(50% - 11px); width: 22px; height: 8px; cursor: ns-resize; }
+.edge-h[data-h="e"], .edge-h[data-h="w"] { top: calc(50% - 11px); width: 8px; height: 22px; cursor: ew-resize; }
+.edge-h[data-h="n"] { top: -5px; }
+.edge-h[data-h="s"] { bottom: -5px; }
+.edge-h[data-h="w"] { left: -5px; }
+.edge-h[data-h="e"] { right: -5px; }
+.edge-h[data-h="nw"] { left: -6px; top: -6px; cursor: nwse-resize; }
+.edge-h[data-h="se"] { right: -6px; bottom: -6px; cursor: nwse-resize; }
+.edge-h[data-h="ne"] { right: -6px; top: -6px; cursor: nesw-resize; }
+.edge-h[data-h="sw"] { left: -6px; bottom: -6px; cursor: nesw-resize; }
+#cvWrap.edges-off .edge-h { display: none; }
+#edgePreview {
+    position: fixed;
+    z-index: 50;
+    pointer-events: none;
+    outline: 2px dashed var(--accent-color);
+    background: color-mix(in srgb, var(--accent-color) 8%, transparent);
+}
+#edgeLabel {
+    position: fixed;
+    z-index: 51;
+    pointer-events: none;
+    padding: 3px 8px;
+    border-radius: 4px;
+    background: var(--container-bg);
+    color: var(--fg-color);
+    border: 1px solid var(--accent-color);
+    font-size: 0.8em;
+    font-weight: bold;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
 
 #textInput {
     position: absolute;
@@ -847,6 +942,8 @@ footer .footer-portfolio a {
     <small>Everything stays in your browser. Nothing is uploaded.</small>
     <button type="button" id="blankBtn" class="small">Or start with a blank canvas</button>
   </div>
+  <div id="edgePreview" class="hide"></div>
+  <div id="edgeLabel" class="hide"></div>
   <input id="file" type="file" accept="image/*" hidden>
   <input id="fileInsert" type="file" accept="image/*" hidden>
   <div id="stage" class="hide">
@@ -948,6 +1045,7 @@ footer .footer-portfolio a {
         <li><strong>Censor:</strong> Pixelate and block out sensitive information securely using average-colour blocks. The Size setting sets the block size.</li>
         <li><strong>Text:</strong> Click the image and type. Press Enter for a new line. Use Size to make the text larger or smaller. Drag the handles on the left and right side to change the width of the text box (the text wraps to fit, the size stays the same). Drag a corner handle to make the text larger or smaller; the Size control follows along. Drag the text to move it, then click anywhere outside it (or press Ctrl+Enter) to place it. Esc cancels.</li>
         <li><strong>Crop / Canvas size:</strong> Open the <em>Image</em> menu and choose <em>Crop / Canvas size</em>, and a box appears on the image. Drag its handles to choose the part to keep, drag inside it to move it, or drag outside it to draw a new box. Drag the box past the edge of the picture to add canvas there (choose a colour or transparent for the new area), or type an exact width and height. Everything outside the box is dimmed. Click <em>Apply</em> (or press Enter) to apply it, or Cancel (Esc) to leave it as it is. Undo takes it back.</li>
+        <li><strong>Resize by dragging the edges:</strong> Drag the small handles on the sides and corners of the picture to change the canvas size directly. Drag outward to add canvas (it uses the <em>New area</em> fill from Crop / Canvas size, white by default) or inward to cut it off. Hold Shift on a corner to keep the proportions; Esc cancels while dragging. Undo takes it back.</li>
         <li><strong>Download:</strong> The Download button next to the Image menu saves the image as PNG or JPG.</li>
         <li><strong>Copy image:</strong> In the Image menu. Copies the annotated image to the clipboard (supported browsers).</li>
         <li><strong>Zoom:</strong> Use the Zoom buttons, Ctrl/Cmd + mouse wheel (or trackpad pinch), or the + / &minus; / 0 keys. Pan by scrolling, holding Space and dragging, or middle-mouse dragging. On touch screens use two fingers to pan and pinch.</li>
@@ -1357,6 +1455,8 @@ footer .footer-portfolio a {
       drawTextBox(uiCtx);
     }
 
+    $('cvWrap').classList.toggle('edges-off', !!crop || !!ov);   // the crop box / inserted image have their own handles
+
     const has = ops.length > 0 || !!ov || !!textCanvasPos || !!crop;
     $('undo').disabled = !has;
     $('clear').disabled = !has;
@@ -1583,6 +1683,8 @@ footer .footer-portfolio a {
   const clampSize = v => Math.max(SIZE_MIN, Math.min(SIZE_MAX, v));
   const sizeOk = v => Number.isInteger(v) && v >= SIZE_MIN && v <= SIZE_MAX;
   let lastGoodSize = SIZE_DEFAULT;
+  // The green fill runs up to the thumb (Firefox draws it natively; other browsers use --p in the CSS gradient)
+  const paintSlider = () => sizeSlider.style.setProperty('--p', sizeSlider.value / SLIDER_STEPS);
 
   function setSize(v, from) {
     v = roundSize(clampSize(v));
@@ -1590,6 +1692,7 @@ footer .footer-portfolio a {
     if (from !== 'box') sizeBox.value = v;
     if (from !== 'slider') sizeSlider.value = sliderFromSize(v);
     sizeBox.classList.remove('invalid');
+    paintSlider();
     if (textActive()) { textSize = scaled(); redraw(); } // Size also sets the font size of the text being edited
     saveSettings();
   }
@@ -1598,6 +1701,7 @@ footer .footer-portfolio a {
     const v = roundSize(clampSize(textSize / imgScale()));
     lastGoodSize = v; sizeBox.value = v; sizeSlider.value = sliderFromSize(v);
     sizeBox.classList.remove('invalid');
+    paintSlider();
   }
   sizeSlider.addEventListener('input', () => setSize(sizeFromSlider(+sizeSlider.value), 'slider'));
   sizeSlider.addEventListener('change', refocusText);
@@ -2031,6 +2135,83 @@ footer .footer-portfolio a {
     if (e.key === 'Enter' && t !== 'BUTTON') { e.preventDefault(); applyCrop(); }
     else if (e.key === 'Escape') { e.preventDefault(); cancelCrop(); }
   });
+
+  // ---- Edge handles: drag a side or corner of the picture to resize the canvas without opening Crop ----
+  // Dragging outward adds canvas (filled with the "New area" choice from Crop / Canvas size), dragging inward crops.
+  // Shift on a corner keeps the proportions. Esc while dragging cancels. Applies as one 'canvas' step, like Crop.
+  const cvWrap = $('cvWrap'), edgePreview = $('edgePreview'), edgeLabel = $('edgeLabel');
+  let edgeDrag = null;
+  for (const h of ['n', 's', 'e', 'w', 'nw', 'ne', 'sw', 'se']) {
+    const d = document.createElement('div');
+    d.className = 'edge-h'; d.dataset.h = h;
+    d.title = 'Drag to change the canvas size (Shift on a corner keeps proportions)';
+    cvWrap.appendChild(d);
+  }
+  function edgeRect(e) {                  // new canvas edges in picture pixels, relative to the current picture
+    const g = edgeDrag, h = g.h, W = g.W, H = g.H, min = cropMin();
+    const dx = (e.clientX - g.x0) / g.s, dy = (e.clientY - g.y0) / g.s;
+    let L = 0, T = 0, R = W, B = H;
+    if (h.includes('w')) L = clampTo(Math.round(dx), W - CV_MAX_SIDE, W - min);
+    if (h.includes('e')) R = clampTo(Math.round(W + dx), min, CV_MAX_SIDE);
+    if (h.includes('n')) T = clampTo(Math.round(dy), H - CV_MAX_SIDE, H - min);
+    if (h.includes('s')) B = clampTo(Math.round(H + dy), min, CV_MAX_SIDE);
+    if (e.shiftKey && h.length === 2) {   // keep the picture's proportions
+      const f = Math.max((R - L) / W, (B - T) / H), nw = Math.round(W * f), nh = Math.round(H * f);
+      if (h.includes('w')) L = R - nw; else R = L + nw;
+      if (h.includes('n')) T = B - nh; else B = T + nh;
+    }
+    return { L, T, R, B };
+  }
+  function edgeShow(r) {
+    const g = edgeDrag, c = cv.getBoundingClientRect(), s = c.width / cv.width;
+    Object.assign(edgePreview.style, {
+      left: c.left + r.L * s + 'px', top: c.top + r.T * s + 'px',
+      width: (r.R - r.L) * s + 'px', height: (r.B - r.T) * s + 'px'
+    });
+    edgeLabel.textContent = (r.R - r.L) + ' × ' + (r.B - r.T) + ' px';
+    edgeLabel.style.left = Math.min(innerWidth - 120, g.cx + 14) + 'px';
+    edgeLabel.style.top = Math.max(4, g.cy - 30) + 'px';
+  }
+  function edgeStop() {
+    if (!edgeDrag) return;
+    edgeDrag.el.classList.remove('active');
+    edgeDrag = null;
+    edgePreview.classList.add('hide'); edgeLabel.classList.add('hide');
+  }
+  cvWrap.addEventListener('pointerdown', e => {
+    const el = e.target.closest('.edge-h');
+    if (!el || !img || crop || e.button !== 0) return;
+    e.preventDefault(); e.stopPropagation();
+    placeText(); placeOverlay();          // lock in anything still floating first
+    if (eyedropActive) setEyedrop(false);
+    const c = cv.getBoundingClientRect();
+    edgeDrag = { el, h: el.dataset.h, x0: e.clientX, y0: e.clientY, cx: e.clientX, cy: e.clientY,
+                 s: c.width / cv.width, W: baseCv.width, H: baseCv.height, r: null };
+    el.classList.add('active');
+    el.setPointerCapture(e.pointerId);
+    edgeDrag.r = { L: 0, T: 0, R: edgeDrag.W, B: edgeDrag.H };
+    edgeShow(edgeDrag.r);
+    edgePreview.classList.remove('hide'); edgeLabel.classList.remove('hide');
+  });
+  cvWrap.addEventListener('pointermove', e => {
+    if (!edgeDrag) return;
+    edgeDrag.cx = e.clientX; edgeDrag.cy = e.clientY;
+    edgeDrag.r = edgeRect(e);
+    edgeShow(edgeDrag.r);
+  });
+  cvWrap.addEventListener('pointerup', () => {
+    if (!edgeDrag) return;
+    const { L, T, R, B } = edgeDrag.r, W = edgeDrag.W, H = edgeDrag.H, w = R - L, h = B - T;
+    edgeStop();
+    if (L === 0 && T === 0 && w === W && h === H) return;
+    if (w > Math.max(CV_MAX_SIDE, W) || h > Math.max(CV_MAX_SIDE, H)) { showMessage('Max ' + CV_MAX_SIDE + ' px per side.'); return; }
+    if (w * h > Math.max(CV_MAX_AREA, W * H)) { showMessage('That canvas is too large (max about 50 megapixels).'); return; }
+    const added = L < 0 || T < 0 || R > W || B > H;
+    pushOp({ tool: 'canvas', cw: w, ch: h, ox: -L, oy: -T, fill: added ? cropFill() : null });
+    rebuildBase(); redrawNow();
+  });
+  cvWrap.addEventListener('pointercancel', edgeStop);
+  addEventListener('keydown', e => { if (edgeDrag && e.key === 'Escape') { e.preventDefault(); edgeStop(); } });
 
   // ---- Sub menus (popovers): Image and Download ----
   const popovers = [];
