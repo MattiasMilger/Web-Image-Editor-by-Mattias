@@ -38,17 +38,18 @@ Open `index.html` in a modern browser. No build tools or dependencies required.
 - **Privacy** - Everything stays in your browser. Nothing is uploaded.
 
 ## Project Structure
+
+```
 Web Image Editor by Mattias/
-├── index.html              # Main HTML structure, tools, and application logic
-├── style.css               # Styling, theming (CSS variables), responsive design
-└── README.md               # This file
+├── index.html          # Page markup: toolbar, canvas, menus and dialogs
+├── style.css           # All styles: theme variables, toolbar, canvas, dialogs, responsive layout
+├── editor.js           # Shared state, drawing annotations (arrow, shapes, censor, text), redraw, undo / redo
+├── tools.js            # Text tool, inserted image, Crop / Canvas size, edge handles, pointer input on the canvas
+├── app.js              # Theme, messages, dialogs, menus, toolbar controls, zoom & pan, open / save / copy, shortcuts, start-up
+└── README.md
+```
 
-### Module Responsibilities
-
-| Module | Purpose |
-|---|---|
-| `index.html` | UI layout, tool handling, canvas drawing, image loading (file / paste / drop), image insertion overlay, text placement, theme toggle, export |
-| `style.css` | Dark theme by default (light via `body.light-mode`), button/toolbar styles, responsive layout, text editor panel |
+The scripts are plain `<script>` files (not ES modules), so the editor also works when `index.html` is opened straight from disk. They share one scope and load in the order `editor.js` → `tools.js` → `app.js`: a file may only run code at load time that uses earlier files; everything that needs the whole app runs from the start-up section at the end of `app.js`.
 
 ## How It Works
 
@@ -74,7 +75,7 @@ Web Image Editor by Mattias/
 - **Censor** - Uses average-colour blocks so text under the censored area cannot be recovered.
 - **Theme** - The selected theme is saved in `localStorage` and restored on the next visit. Tool settings are saved the same way under `web-image-editor-settings`.
 - **Redo** - Undo moves the removed step (or an inserted image together with the canvas growth it caused) onto a redo stack. Any new edit clears it.
-- **Styles** - The live styles are inline in `index.html`; `style.css` is kept as an exact copy of them for reference and editing.
+- **Styles** - All styles live in `style.css`. Theme colours are CSS variables: light values on `:root` / `body.light-mode`, dark (the default) on `body`.
 
 ## Browser Support
 
